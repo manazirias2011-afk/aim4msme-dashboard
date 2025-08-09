@@ -1,0 +1,1712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIM4MSME - AI Mission for MSME | National Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #1e3a8a;
+            --secondary: #3b82f6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #1e293b;
+            --light: #f8fafc;
+        }
+        
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+        
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+        
+        .header-content {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .logo {
+            width: 60px;
+            height: 60px;
+            background: white;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .title-section h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+        
+        .title-section p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        /* Controls Section */
+        .controls {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+        
+        .time-toggle {
+            display: flex;
+            background: rgba(255,255,255,0.2);
+            border-radius: 8px;
+            padding: 4px;
+        }
+        
+        .time-btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            background: transparent;
+            color: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .time-btn.active {
+            background: white;
+            color: var(--primary);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .state-selector {
+            position: relative;
+        }
+        
+        .state-btn {
+            padding: 0.5rem 1rem;
+            background: white;
+            color: var(--primary);
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .state-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            margin-top: 0.5rem;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            min-width: 200px;
+            max-height: 400px;
+            overflow-y: auto;
+            z-index: 1000;
+            display: none;
+        }
+        
+        .state-dropdown.show {
+            display: block;
+        }
+        
+        .state-option {
+            padding: 0.75rem 1rem;
+            cursor: pointer;
+            transition: background 0.2s;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        
+        .state-option:hover {
+            background: var(--light);
+        }
+        
+        .state-option.selected {
+            background: #dbeafe;
+            color: var(--primary);
+            font-weight: 600;
+        }
+        
+        /* Navigation */
+        .nav {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .nav-content {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: flex;
+            padding: 0 1.5rem;
+        }
+        
+        .nav-tab {
+            padding: 1rem 1.5rem;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #64748b;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .nav-tab:hover {
+            color: var(--primary);
+            background: var(--light);
+        }
+        
+        .nav-tab.active {
+            color: var(--secondary);
+            border-bottom-color: var(--secondary);
+        }
+        
+        .nav-icon {
+            font-size: 1.2rem;
+        }
+        
+        /* Main Content */
+        .container {
+            max-width: 1600px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+        
+        .tab-panel {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+        
+        .tab-panel.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Metrics Grid */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 2rem;
+        }
+        
+        .metric-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.08);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+        
+        .metric-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 4px 25px rgba(0,0,0,0.12);
+        }
+        
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--secondary), var(--primary));
+        }
+        
+        .metric-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+        
+        .metric-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            color: white;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+        
+        .metric-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #64748b;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .metric-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--dark);
+            line-height: 1;
+            margin-bottom: 0.5rem;
+        }
+        
+        .metric-target {
+            font-size: 0.85rem;
+            color: #64748b;
+            margin-bottom: 0.75rem;
+        }
+        
+        .metric-change {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+        
+        .change-up {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .change-down {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        
+        .progress-container {
+            margin-top: 0.75rem;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 1s ease;
+            background: linear-gradient(90deg, var(--success), #34d399);
+        }
+        
+        .progress-fill.medium {
+            background: linear-gradient(90deg, var(--secondary), #60a5fa);
+        }
+        
+        .progress-fill.low {
+            background: linear-gradient(90deg, var(--warning), #fbbf24);
+        }
+        
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 0.5rem;
+            font-size: 0.75rem;
+            color: #64748b;
+        }
+        
+        /* Chart Container */
+        .chart-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.08);
+            margin-bottom: 1.5rem;
+        }
+        
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .chart-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        /* India Map */
+        .map-container {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.08);
+            margin-bottom: 1.5rem;
+        }
+        
+        .india-map {
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+            position: relative;
+        }
+        
+        .state-path {
+            fill: #e2e8f0;
+            stroke: white;
+            stroke-width: 1;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .state-path:hover {
+            fill: var(--secondary);
+            transform: scale(1.02);
+        }
+        
+        .state-path.active {
+            fill: var(--primary);
+        }
+        
+        /* Simple Bar Chart */
+        .bar-chart {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            height: 250px;
+            padding: 1rem;
+            gap: 0.75rem;
+        }
+        
+        .bar-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            position: relative;
+            height: 100%;
+        }
+        
+        .bar {
+            width: 100%;
+            background: linear-gradient(180deg, var(--secondary), var(--primary));
+            border-radius: 4px 4px 0 0;
+            position: relative;
+            transition: all 0.3s;
+            min-height: 5px;
+        }
+        
+        .bar:hover {
+            filter: brightness(1.1);
+            transform: scaleY(1.02);
+        }
+        
+        .bar-value {
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--dark);
+            white-space: nowrap;
+        }
+        
+        .bar-label {
+            margin-top: 0.5rem;
+            font-size: 0.7rem;
+            color: #64748b;
+            font-weight: 500;
+        }
+        
+        /* Table */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .data-table th {
+            background: var(--light);
+            padding: 0.75rem;
+            text-align: left;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        
+        .data-table td {
+            padding: 0.75rem;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.9rem;
+            color: var(--dark);
+        }
+        
+        .data-table tr:hover {
+            background: var(--light);
+        }
+        
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .status-success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .status-warning {
+            background: #fed7aa;
+            color: #92400e;
+        }
+        
+        .status-info {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        
+        /* Alert Boxes */
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            border-left: 4px solid;
+        }
+        
+        .alert-success {
+            background: #d1fae5;
+            border-left-color: var(--success);
+            color: #065f46;
+        }
+        
+        .alert-warning {
+            background: #fed7aa;
+            border-left-color: var(--warning);
+            color: #92400e;
+        }
+        
+        .alert-info {
+            background: #dbeafe;
+            border-left-color: var(--secondary);
+            color: #1e40af;
+        }
+        
+        .alert-icon {
+            font-size: 1.25rem;
+        }
+        
+        /* Grid Layouts */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .controls {
+                flex-direction: column;
+                width: 100%;
+            }
+            
+            .time-toggle {
+                width: 100%;
+            }
+            
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+            
+            .bar-chart {
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo-section">
+                <div class="logo">🚀</div>
+                <div class="title-section">
+                    <h1>AIM4MSME - AI Mission for MSME</h1>
+                    <p>National Impact Metrics & Performance Dashboard</p>
+                </div>
+            </div>
+            <div class="controls">
+                <div class="time-toggle">
+                    <button class="time-btn active" id="short-btn" onclick="setTimeframe('short')">
+                        Short-Term (1-3 yrs)
+                    </button>
+                    <button class="time-btn" id="long-btn" onclick="setTimeframe('long')">
+                        Long-Term (4-7 yrs)
+                    </button>
+                </div>
+                <div class="state-selector">
+                    <button class="state-btn" onclick="toggleStateFilter()">
+                        <span>📍</span>
+                        <span id="selected-state">All India</span>
+                        <span>▼</span>
+                    </button>
+                    <div class="state-dropdown" id="state-dropdown">
+                        <div class="state-option selected" onclick="selectStateFromDropdown('All India')">All India</div>
+                        <div class="state-option" onclick="selectStateFromDropdown('Andhra Pradesh')">Andhra Pradesh</div>
+                        <div class="state-option" onclick="selectStateFromDropdown('Bihar')">Bihar</div>
+                        <div class="state-option" onclick="selectStateFromDropdown('Chhattisgarh')">Chhattisgarh</div>
+                        <div class="state-option" onclick="selectStateFromDropdown('Delhi')">Delhi</div>
+                        <div class="state-option" onclick="selectStateFromDropdown('Goa')">Goa</div>
+                        <div class="state-option" onclick="selectStateFromDropdown('Gujarat')">Gujarat</div>
+                        <div class="state-option" onclick="selectStateFromDropdown('Haryana')">Haryana</div>
+                        <div class="state-option" onclick="selectStateFromDropdown('Himachal Pradesh')">Himachal Pradesh</div>
+                        <div class="state-option" onclick="selectStateFromDropdown('Jharkhand')">Jharkhand</div>
+                        <div class="state-option" onclick="selectStateFromDropdown('Karnataka')">Karnataka</div>
+                        <div class="state-option" onclick="selectStateFromDropdown('Kerala')">Kerala</div>
+                        <div class="state-option" onclick="selectStateFromDropdown('Madhya Pradesh')">Madhya Pradesh</div>
+                        <div class="state-option" onclick="selectStateFromDropdown('Maharashtra')">Maharashtra</div>
+                        <div class="state-option" onclick="selectStateFromDropdown('Odisha')">Odisha</div>
+                        <div class="state-option" onclick="selectStateFromDropdown('Punjab')">Punjab</div>
+                        <div class="state-option" onclick="selectStateFromDropdown('Rajasthan')">Rajasthan</div>
+                        <div class="state-option" onclick="selectStateFromDropdown('Tamil Nadu')">Tamil Nadu</div>
+                        <div class="state-option" onclick="selectStateFromDropdown('Telangana')">Telangana</div>
+                        <div class="state-option" onclick="selectStateFromDropdown('Uttar Pradesh')">Uttar Pradesh</div>
+                        <div class="state-option" onclick="selectStateFromDropdown('Uttarakhand')">Uttarakhand</div>
+                        <div class="state-option" onclick="selectStateFromDropdown('West Bengal')">West Bengal</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="nav">
+        <div class="nav-content">
+            <button class="nav-tab active" onclick="switchTab('overview', this)">
+                <span class="nav-icon">📊</span>
+                <span>Overview</span>
+            </button>
+            <button class="nav-tab" onclick="switchTab('msme', this)">
+                <span class="nav-icon">🏭</span>
+                <span>MSME Metrics</span>
+            </button>
+            <button class="nav-tab" onclick="switchTab('logistics', this)">
+                <span class="nav-icon">🚚</span>
+                <span>Logistics</span>
+            </button>
+            <button class="nav-tab" onclick="switchTab('labor', this)">
+                <span class="nav-icon">👥</span>
+                <span>Labor Market</span>
+            </button>
+            <button class="nav-tab" onclick="switchTab('states', this)">
+                <span class="nav-icon">🗺️</span>
+                <span>State Analysis</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Overview Tab -->
+        <div id="overview" class="tab-panel active">
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <div>
+                            <div class="metric-label">MSME Onboarding</div>
+                            <div class="metric-value" id="msme-val">42.8 Lakh</div>
+                            <div class="metric-target" id="msme-tgt">Target: 60 Lakh (10%)</div>
+                            <div class="metric-change change-up">↑ 12.3% Monthly</div>
+                        </div>
+                        <div class="metric-icon">🏭</div>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="msme-prog" style="width: 7.13%"></div>
+                        </div>
+                        <div class="progress-text">
+                            <span>Progress</span>
+                            <span id="msme-percent">7.13%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <div>
+                            <div class="metric-label">AI Adoption</div>
+                            <div class="metric-value" id="ai-val">16,100</div>
+                            <div class="metric-target" id="ai-tgt">Target: 20,000 pilots</div>
+                            <div class="metric-change change-up">↑ 18.5% Monthly</div>
+                        </div>
+                        <div class="metric-icon">🤖</div>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="ai-prog" style="width: 80.5%"></div>
+                        </div>
+                        <div class="progress-text">
+                            <span>Progress</span>
+                            <span id="ai-percent">80.5%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <div>
+                            <div class="metric-label">Logistics Cost (% GDP)</div>
+                            <div class="metric-value" id="log-val">13.5%</div>
+                            <div class="metric-target" id="log-tgt">Target: <13%</div>
+                            <div class="metric-change change-up">↓ 0.5% Yearly</div>
+                        </div>
+                        <div class="metric-icon">📦</div>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar">
+                            <div class="progress-fill medium" id="log-prog" style="width: 65%"></div>
+                        </div>
+                        <div class="progress-text">
+                            <span>Progress</span>
+                            <span>65%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <div>
+                            <div class="metric-label">LMIS Coverage</div>
+                            <div class="metric-value" id="lmis-val">50M</div>
+                            <div class="metric-target" id="lmis-tgt">Target: 50M+ workers</div>
+                            <div class="metric-change change-up">↑ 15.7% Quarterly</div>
+                        </div>
+                        <div class="metric-icon">💼</div>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="lmis-prog" style="width: 100%"></div>
+                        </div>
+                        <div class="progress-text">
+                            <span>Progress</span>
+                            <span id="lmis-percent">100%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <div>
+                            <div class="metric-label">AI-Enabled Hubs</div>
+                            <div class="metric-value" id="hub-val">48</div>
+                            <div class="metric-target" id="hub-tgt">Target: 50+ hubs</div>
+                            <div class="metric-change change-up">↑ 6 Monthly</div>
+                        </div>
+                        <div class="metric-icon">🏢</div>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 96%"></div>
+                        </div>
+                        <div class="progress-text">
+                            <span>Progress</span>
+                            <span>96%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <div>
+                            <div class="metric-label">Female LFPR</div>
+                            <div class="metric-value" id="lfpr-val">32.5%</div>
+                            <div class="metric-target" id="lfpr-tgt">Target: 34.5%</div>
+                            <div class="metric-change change-up">↑ 0.5% Yearly</div>
+                        </div>
+                        <div class="metric-icon">👩</div>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar">
+                            <div class="progress-fill medium" style="width: 65%"></div>
+                        </div>
+                        <div class="progress-text">
+                            <span>Progress</span>
+                            <span>65%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3 class="chart-title">Monthly MSME Onboarding Progress (in Lakhs)</h3>
+                </div>
+                <div class="bar-chart">
+                    <div class="bar-wrapper">
+                        <div class="bar" style="height: 15%">
+                            <span class="bar-value">4.5</span>
+                        </div>
+                        <span class="bar-label">Jan</span>
+                    </div>
+                    <div class="bar-wrapper">
+                        <div class="bar" style="height: 27%">
+                            <span class="bar-value">8.2</span>
+                        </div>
+                        <span class="bar-label">Feb</span>
+                    </div>
+                    <div class="bar-wrapper">
+                        <div class="bar" style="height: 42%">
+                            <span class="bar-value">12.5</span>
+                        </div>
+                        <span class="bar-label">Mar</span>
+                    </div>
+                    <div class="bar-wrapper">
+                        <div class="bar" style="height: 59%">
+                            <span class="bar-value">17.8</span>
+                        </div>
+                        <span class="bar-label">Apr</span>
+                    </div>
+                    <div class="bar-wrapper">
+                        <div class="bar" style="height: 78%">
+                            <span class="bar-value">23.4</span>
+                        </div>
+                        <span class="bar-label">May</span>
+                    </div>
+                    <div class="bar-wrapper">
+                        <div class="bar" style="height: 85%">
+                            <span class="bar-value">29.8</span>
+                        </div>
+                        <span class="bar-label">Jun</span>
+                    </div>
+                    <div class="bar-wrapper">
+                        <div class="bar" style="height: 88%">
+                            <span class="bar-value">36.5</span>
+                        </div>
+                        <span class="bar-label">Jul</span>
+                    </div>
+                    <div class="bar-wrapper">
+                        <div class="bar" style="height: 95%">
+                            <span class="bar-value">42.8</span>
+                        </div>
+                        <span class="bar-label">Aug</span>
+                    </div>
+                    <div class="bar-wrapper">
+                        <div class="bar" style="height: 82%">
+                            <span class="bar-value">48.0</span>
+                        </div>
+                        <span class="bar-label">Sep</span>
+                    </div>
+                    <div class="bar-wrapper">
+                        <div class="bar" style="height: 90%">
+                            <span class="bar-value">53.0</span>
+                        </div>
+                        <span class="bar-label">Oct</span>
+                    </div>
+                    <div class="bar-wrapper">
+                        <div class="bar" style="height: 95%">
+                            <span class="bar-value">57.0</span>
+                        </div>
+                        <span class="bar-label">Nov</span>
+                    </div>
+                    <div class="bar-wrapper">
+                        <div class="bar" style="height: 100%">
+                            <span class="bar-value">60.0</span>
+                        </div>
+                        <span class="bar-label">Dec</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="chart-card">
+                    <h3 class="chart-title">Target Achievement Status</h3>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Metric</th>
+                                <th>Current</th>
+                                <th>Target</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="achievement-table">
+                            <tr>
+                                <td>MSME Onboarding</td>
+                                <td>42.8 Lakh</td>
+                                <td>60 Lakh</td>
+                                <td><span class="status-badge status-info">On Track</span></td>
+                            </tr>
+                            <tr>
+                                <td>AI Pilots</td>
+                                <td>16,100</td>
+                                <td>20,000</td>
+                                <td><span class="status-badge status-success">Ahead</span></td>
+                            </tr>
+                            <tr>
+                                <td>Logistics Cost</td>
+                                <td>13.5%</td>
+                                <td><13%</td>
+                                <td><span class="status-badge status-warning">Needs Focus</span></td>
+                            </tr>
+                            <tr>
+                                <td>LMIS Coverage</td>
+                                <td>50M</td>
+                                <td>50M+</td>
+                                <td><span class="status-badge status-success">Achieved</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div>
+                    <div class="alert alert-success">
+                        <span class="alert-icon">✅</span>
+                        <div>
+                            <strong>AI Adoption Accelerating:</strong> 80.5% of pilot target achieved, ahead of schedule
+                        </div>
+                    </div>
+                    <div class="alert alert-info">
+                        <span class="alert-icon">📈</span>
+                        <div>
+                            <strong>MSME Progress:</strong> 42.8 Lakh MSMEs onboarded, maintaining steady growth
+                        </div>
+                    </div>
+                    <div class="alert alert-warning">
+                        <span class="alert-icon">⚠️</span>
+                        <div>
+                            <strong>Logistics Focus:</strong> Cost reduction initiatives need acceleration
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MSME Tab -->
+        <div id="msme" class="tab-panel">
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <div>
+                            <div class="metric-label">Total MSMEs Onboarded</div>
+                            <div class="metric-value" id="msme2-val">42.8 Lakh</div>
+                            <div class="metric-target" id="msme2-tgt">Target: 60 Lakh (10% of 6 Cr)</div>
+                            <div class="metric-change change-up">↑ 5.35 Lakh/month</div>
+                        </div>
+                        <div class="metric-icon">🏭</div>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 7.13%"></div>
+                        </div>
+                        <div class="progress-text">
+                            <span>of 6 Crore Total MSMEs</span>
+                            <span>7.13%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <div>
+                            <div class="metric-label">AI Pilot Projects</div>
+                            <div class="metric-value" id="ai2-val">16,100</div>
+                            <div class="metric-target" id="ai2-tgt">Target: 20,000</div>
+                            <div class="metric-change change-up">↑ 2,100/month</div>
+                        </div>
+                        <div class="metric-icon">🤖</div>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 80.5%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <div>
+                            <div class="metric-label">Cluster Awareness</div>
+                            <div class="metric-value">68%</div>
+                            <div class="metric-target">Target: Double awareness</div>
+                            <div class="metric-change change-up">↑ 12% Quarterly</div>
+                        </div>
+                        <div class="metric-icon">💡</div>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar">
+                            <div class="progress-fill medium" style="width: 68%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <div>
+                            <div class="metric-label">GDP Share</div>
+                            <div class="metric-value" id="gdp-val">30%</div>
+                            <div class="metric-target" id="gdp-tgt">Target: 31%</div>
+                            <div class="metric-change change-up">↑ 0.5% Yearly</div>
+                        </div>
+                        <div class="metric-icon">💰</div>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar">
+                            <div class="progress-fill medium" style="width: 60%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <h3 class="chart-title">Cluster-wise AI Awareness Scores</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Cluster</th>
+                            <th>Current Score</th>
+                            <th>Growth</th>
+                            <th>MSMEs Covered</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Electronics</td>
+                            <td>82%</td>
+                            <td>+18%</td>
+                            <td>3.2 Lakh</td>
+                            <td><span class="status-badge status-success">Excellent</span></td>
+                        </tr>
+                        <tr>
+                            <td>Textiles</td>
+                            <td>78%</td>
+                            <td>+15%</td>
+                            <td>5.8 Lakh</td>
+                            <td><span class="status-badge status-success">Good</span></td>
+                        </tr>
+                        <tr>
+                            <td>Pharma</td>
+                            <td>71%</td>
+                            <td>+14%</td>
+                            <td>2.1 Lakh</td>
+                            <td><span class="status-badge status-info">On Track</span></td>
+                        </tr>
+                        <tr>
+                            <td>Auto Parts</td>
+                            <td>65%</td>
+                            <td>+12%</td>
+                            <td>4.5 Lakh</td>
+                            <td><span class="status-badge status-info">On Track</span></td>
+                        </tr>
+                        <tr>
+                            <td>Food Processing</td>
+                            <td>54%</td>
+                            <td>+8%</td>
+                            <td>8.2 Lakh</td>
+                            <td><span class="status-badge status-warning">Needs Focus</span></td>
+                        </tr>
+                        <tr>
+                            <td>Handicrafts</td>
+                            <td>42%</td>
+                            <td>+6%</td>
+                            <td>6.7 Lakh</td>
+                            <td><span class="status-badge status-warning">Critical</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Logistics Tab -->
+        <div id="logistics" class="tab-panel">
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <div>
+                            <div class="metric-label">Logistics Cost (% of GDP)</div>
+                            <div class="metric-value" id="log2-val">13.5%</div>
+                            <div class="metric-target" id="log2-tgt">Target: <13%</div>
+                            <div class="metric-change change-up">↓ 0.5% Yearly</div>
+                        </div>
+                        <div class="metric-icon">💸</div>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar">
+                            <div class="progress-fill medium" style="width: 65%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <div>
+                            <div class="metric-label">LPI Ranking</div>
+                            <div class="metric-value" id="lpi-val">38</div>
+                            <div class="metric-target" id="lpi-tgt">Target: Top 30</div>
+                            <div class="metric-change change-up">↑ 2 ranks/year</div>
+                        </div>
+                        <div class="metric-icon">🌍</div>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar">
+                            <div class="progress-fill medium" style="width: 70%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <div>
+                            <div class="metric-label">Fleet Utilization</div>
+                            <div class="metric-value">65%</div>
+                            <div class="metric-target">Target: 75%</div>
+                            <div class="metric-change change-up">↑ 2% Quarterly</div>
+                        </div>
+                        <div class="metric-icon">🚛</div>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 86.7%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <div>
+                            <div class="metric-label">Emissions Reduction</div>
+                            <div class="metric-value" id="emission-val">-5%</div>
+                            <div class="metric-target" id="emission-tgt">Target: -10%</div>
+                            <div class="metric-change change-up">↓ 1.5% Yearly</div>
+                        </div>
+                        <div class="metric-icon">🌱</div>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar">
+                            <div class="progress-fill medium" style="width: 50%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Labor Market Tab -->
+        <div id="labor" class="tab-panel">
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <div>
+                            <div class="metric-label">LMIS Coverage</div>
+                            <div class="metric-value" id="lmis2-val">50M</div>
+                            <div class="metric-target" id="lmis2-tgt">Target: 50M+</div>
+                            <div class="metric-change change-up">↑ 5M Quarterly</div>
+                        </div>
+                        <div class="metric-icon">📊</div>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 100%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <div>
+                            <div class="metric-label">AI Job Matches</div>
+                            <div class="metric-value" id="job-val">87,234</div>
+                            <div class="metric-target" id="job-tgt">Target: 1 Lakh+</div>
+                            <div class="metric-change change-up">↑ 15K Monthly</div>
+                        </div>
+                        <div class="metric-icon">🤝</div>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 87.2%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <div>
+                            <div class="metric-label">Female LFPR</div>
+                            <div class="metric-value" id="lfpr2-val">32.5%</div>
+                            <div class="metric-target" id="lfpr2-tgt">Target: 34.5%</div>
+                            <div class="metric-change change-up">↑ 0.5% Yearly</div>
+                        </div>
+                        <div class="metric-icon">👩‍💼</div>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar">
+                            <div class="progress-fill medium" style="width: 65%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <div>
+                            <div class="metric-label">Skill Mismatch Reduction</div>
+                            <div class="metric-value">-15%</div>
+                            <div class="metric-target">Target: -25%</div>
+                            <div class="metric-change change-up">↓ 3% Yearly</div>
+                        </div>
+                        <div class="metric-icon">🎓</div>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar">
+                            <div class="progress-fill medium" style="width: 60%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- States Tab -->
+        <div id="states" class="tab-panel">
+            <div class="chart-card">
+                <h3 class="chart-title">State-wise Performance Analysis</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>State</th>
+                            <th>MSMEs Onboarded</th>
+                            <th>AI Adoption</th>
+                            <th>Logistics Hubs</th>
+                            <th>LMIS Coverage</th>
+                            <th>Performance</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Maharashtra</td>
+                            <td>8.5 Lakh</td>
+                            <td>3,200</td>
+                            <td>12</td>
+                            <td>8.2M</td>
+                            <td><span class="status-badge status-success">Excellent</span></td>
+                        </tr>
+                        <tr>
+                            <td>Gujarat</td>
+                            <td>6.2 Lakh</td>
+                            <td>2,800</td>
+                            <td>8</td>
+                            <td>5.8M</td>
+                            <td><span class="status-badge status-success">Excellent</span></td>
+                        </tr>
+                        <tr>
+                            <td>Tamil Nadu</td>
+                            <td>5.8 Lakh</td>
+                            <td>2,400</td>
+                            <td>7</td>
+                            <td>6.5M</td>
+                            <td><span class="status-badge status-success">Good</span></td>
+                        </tr>
+                        <tr>
+                            <td>Karnataka</td>
+                            <td>4.5 Lakh</td>
+                            <td>2,100</td>
+                            <td>6</td>
+                            <td>4.8M</td>
+                            <td><span class="status-badge status-info">On Track</span></td>
+                        </tr>
+                        <tr>
+                            <td>Uttar Pradesh</td>
+                            <td>3.8 Lakh</td>
+                            <td>1,500</td>
+                            <td>5</td>
+                            <td>7.2M</td>
+                            <td><span class="status-badge status-warning">Needs Focus</span></td>
+                        </tr>
+                        <tr>
+                            <td>West Bengal</td>
+                            <td>3.2 Lakh</td>
+                            <td>1,200</td>
+                            <td>4</td>
+                            <td>4.1M</td>
+                            <td><span class="status-badge status-warning">Needs Focus</span></td>
+                        </tr>
+                        <tr>
+                            <td>Rajasthan</td>
+                            <td>2.8 Lakh</td>
+                            <td>1,000</td>
+                            <td>3</td>
+                            <td>3.5M</td>
+                            <td><span class="status-badge status-info">On Track</span></td>
+                        </tr>
+                        <tr>
+                            <td>Madhya Pradesh</td>
+                            <td>2.5 Lakh</td>
+                            <td>900</td>
+                            <td>3</td>
+                            <td>3.2M</td>
+                            <td><span class="status-badge status-info">On Track</span></td>
+                        </tr>
+                        <tr>
+                            <td>Bihar</td>
+                            <td>2.2 Lakh</td>
+                            <td>800</td>
+                            <td>2</td>
+                            <td>2.8M</td>
+                            <td><span class="status-badge status-warning">Needs Focus</span></td>
+                        </tr>
+                        <tr>
+                            <td>Andhra Pradesh</td>
+                            <td>2.0 Lakh</td>
+                            <td>750</td>
+                            <td>3</td>
+                            <td>2.5M</td>
+                            <td><span class="status-badge status-info">On Track</span></td>
+                        </tr>
+                        <tr>
+                            <td>Telangana</td>
+                            <td>1.8 Lakh</td>
+                            <td>700</td>
+                            <td>2</td>
+                            <td>2.2M</td>
+                            <td><span class="status-badge status-info">On Track</span></td>
+                        </tr>
+                        <tr>
+                            <td>Kerala</td>
+                            <td>1.5 Lakh</td>
+                            <td>600</td>
+                            <td>2</td>
+                            <td>1.8M</td>
+                            <td><span class="status-badge status-success">Good</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="grid-2">
+                <div class="chart-card">
+                    <h3 class="chart-title">Top 5 States by MSME Onboarding</h3>
+                    <div class="bar-chart">
+                        <div class="bar-wrapper">
+                            <div class="bar" style="height: 100%; background: linear-gradient(180deg, #8b5cf6, #6366f1);">
+                                <span class="bar-value">8.5L</span>
+                            </div>
+                            <span class="bar-label">MH</span>
+                        </div>
+                        <div class="bar-wrapper">
+                            <div class="bar" style="height: 73%; background: linear-gradient(180deg, #8b5cf6, #6366f1);">
+                                <span class="bar-value">6.2L</span>
+                            </div>
+                            <span class="bar-label">GJ</span>
+                        </div>
+                        <div class="bar-wrapper">
+                            <div class="bar" style="height: 68%; background: linear-gradient(180deg, #8b5cf6, #6366f1);">
+                                <span class="bar-value">5.8L</span>
+                            </div>
+                            <span class="bar-label">TN</span>
+                        </div>
+                        <div class="bar-wrapper">
+                            <div class="bar" style="height: 53%; background: linear-gradient(180deg, #8b5cf6, #6366f1);">
+                                <span class="bar-value">4.5L</span>
+                            </div>
+                            <span class="bar-label">KA</span>
+                        </div>
+                        <div class="bar-wrapper">
+                            <div class="bar" style="height: 45%; background: linear-gradient(180deg, #8b5cf6, #6366f1);">
+                                <span class="bar-value">3.8L</span>
+                            </div>
+                            <span class="bar-label">UP</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <h3 class="chart-title">State Performance Summary</h3>
+                    <div style="padding: 20px;">
+                        <div style="display: flex; justify-content: space-between; padding: 15px; background: #f8fafc; border-radius: 8px; margin-bottom: 15px;">
+                            <div>
+                                <div style="font-size: 24px; font-weight: bold; color: #10b981;">12</div>
+                                <div style="font-size: 12px; color: #64748b;">States Performing Well</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 24px; font-weight: bold; color: #3b82f6;">10</div>
+                                <div style="font-size: 12px; color: #64748b;">States On Track</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 24px; font-weight: bold; color: #f59e0b;">6</div>
+                                <div style="font-size: 12px; color: #64748b;">States Need Focus</div>
+                            </div>
+                        </div>
+                        
+                        <div class="alert alert-info">
+                            <span class="alert-icon">📊</span>
+                            <div>
+                                <strong>Coverage:</strong> 42.8 Lakh MSMEs across 28 States and 8 Union Territories
+                            </div>
+                        </div>
+                        
+                        <div class="alert alert-success">
+                            <span class="alert-icon">✅</span>
+                            <div>
+                                <strong>Leading States:</strong> Maharashtra, Gujarat, and Tamil Nadu account for 45% of total MSMEs onboarded
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentTimeframe = 'short';
+        let currentState = 'All India';
+
+        // Function to switch tabs
+        function switchTab(tabId, element) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-panel').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Remove active class from all nav tabs
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabId).classList.add('active');
+            element.classList.add('active');
+        }
+
+        // Function to set timeframe
+        function setTimeframe(timeframe) {
+            currentTimeframe = timeframe;
+            
+            // Update button states
+            document.getElementById('short-btn').classList.toggle('active', timeframe === 'short');
+            document.getElementById('long-btn').classList.toggle('active', timeframe === 'long');
+            
+            // Update metrics based on timeframe
+            if (timeframe === 'short') {
+                // Short-term values (1-3 years)
+                document.getElementById('msme-val').textContent = '42.8 Lakh';
+                document.getElementById('msme-tgt').textContent = 'Target: 60 Lakh (10%)';
+                document.getElementById('msme-prog').style.width = '7.13%';
+                document.getElementById('msme-percent').textContent = '7.13%';
+                
+                document.getElementById('ai-val').textContent = '16,100';
+                document.getElementById('ai-tgt').textContent = 'Target: 20,000 pilots';
+                document.getElementById('ai-prog').style.width = '80.5%';
+                document.getElementById('ai-percent').textContent = '80.5%';
+                
+                document.getElementById('log-val').textContent = '13.5%';
+                document.getElementById('log-tgt').textContent = 'Target: <13%';
+                
+                document.getElementById('lmis-val').textContent = '50M';
+                document.getElementById('lmis-tgt').textContent = 'Target: 50M+ workers';
+                document.getElementById('lmis-prog').style.width = '100%';
+                document.getElementById('lmis-percent').textContent = '100%';
+                
+                document.getElementById('hub-val').textContent = '48';
+                document.getElementById('hub-tgt').textContent = 'Target: 50+ hubs';
+                
+                document.getElementById('lfpr-val').textContent = '32.5%';
+                document.getElementById('lfpr-tgt').textContent = 'Target: 34.5%';
+                
+                // Update MSME tab
+                if (document.getElementById('msme2-val')) {
+                    document.getElementById('msme2-val').textContent = '42.8 Lakh';
+                    document.getElementById('msme2-tgt').textContent = 'Target: 60 Lakh (10% of 6 Cr)';
+                    document.getElementById('ai2-val').textContent = '16,100';
+                    document.getElementById('ai2-tgt').textContent = 'Target: 20,000';
+                    document.getElementById('gdp-val').textContent = '30%';
+                    document.getElementById('gdp-tgt').textContent = 'Target: 31%';
+                }
+                
+                // Update achievement table
+                document.getElementById('achievement-table').innerHTML = `
+                    <tr>
+                        <td>MSME Onboarding</td>
+                        <td>42.8 Lakh</td>
+                        <td>60 Lakh</td>
+                        <td><span class="status-badge status-info">On Track</span></td>
+                    </tr>
+                    <tr>
+                        <td>AI Pilots</td>
+                        <td>16,100</td>
+                        <td>20,000</td>
+                        <td><span class="status-badge status-success">Ahead</span></td>
+                    </tr>
+                    <tr>
+                        <td>Logistics Cost</td>
+                        <td>13.5%</td>
+                        <td><13%</td>
+                        <td><span class="status-badge status-warning">Needs Focus</span></td>
+                    </tr>
+                    <tr>
+                        <td>LMIS Coverage</td>
+                        <td>50M</td>
+                        <td>50M+</td>
+                        <td><span class="status-badge status-success">Achieved</span></td>
+                    </tr>
+                `;
+                
+            } else {
+                // Long-term values (4-7 years)
+                document.getElementById('msme-val').textContent = '6 Crore';
+                document.getElementById('msme-tgt').textContent = 'Target: 6 Crore (100%)';
+                document.getElementById('msme-prog').style.width = '100%';
+                document.getElementById('msme-percent').textContent = '100%';
+                
+                document.getElementById('ai-val').textContent = '3.6 Crore';
+                document.getElementById('ai-tgt').textContent = 'Target: 60% of 6 Cr';
+                document.getElementById('ai-prog').style.width = '100%';
+                document.getElementById('ai-percent').textContent = '100%';
+                
+                document.getElementById('log-val').textContent = '<10%';
+                document.getElementById('log-tgt').textContent = 'Target: <10% of GDP';
+                
+                document.getElementById('lmis-val').textContent = '200M+';
+                document.getElementById('lmis-tgt').textContent = 'Target: 200M+ workers';
+                document.getElementById('lmis-prog').style.width = '100%';
+                document.getElementById('lmis-percent').textContent = '100%';
+                
+                document.getElementById('hub-val').textContent = '200+';
+                document.getElementById('hub-tgt').textContent = 'Target: 200+ hubs';
+                
+                document.getElementById('lfpr-val').textContent = '42.5%';
+                document.getElementById('lfpr-tgt').textContent = 'Target: 42.5% (+10%)';
+                
+                // Update MSME tab
+                if (document.getElementById('msme2-val')) {
+                    document.getElementById('msme2-val').textContent = '6 Crore';
+                    document.getElementById('msme2-tgt').textContent = 'Target: 6 Crore (100%)';
+                    document.getElementById('ai2-val').textContent = '3.6 Crore';
+                    document.getElementById('ai2-tgt').textContent = 'Target: 60% of 6 Cr MSMEs';
+                    document.getElementById('gdp-val').textContent = '35%';
+                    document.getElementById('gdp-tgt').textContent = 'Target: 35%';
+                }
+                
+                // Update achievement table
+                document.getElementById('achievement-table').innerHTML = `
+                    <tr>
+                        <td>MSME Coverage</td>
+                        <td>6 Crore</td>
+                        <td>6 Crore (100%)</td>
+                        <td><span class="status-badge status-success">Achieved</span></td>
+                    </tr>
+                    <tr>
+                        <td>AI Adoption</td>
+                        <td>3.6 Crore</td>
+                        <td>60% of MSMEs</td>
+                        <td><span class="status-badge status-success">Achieved</span></td>
+                    </tr>
+                    <tr>
+                        <td>Logistics Cost</td>
+                        <td><10%</td>
+                        <td><10% of GDP</td>
+                        <td><span class="status-badge status-success">Achieved</span></td>
+                    </tr>
+                    <tr>
+                        <td>LMIS Coverage</td>
+                        <td>200M+</td>
+                        <td>200M+</td>
+                        <td><span class="status-badge status-success">Achieved</span></td>
+                    </tr>
+                `;
+            }
+            
+            // Update other tabs if they exist
+            updateOtherTabs();
+        }
+
+        function updateOtherTabs() {
+            // Update Logistics tab
+            if (document.getElementById('log2-val')) {
+                if (currentTimeframe === 'short') {
+                    document.getElementById('log2-val').textContent = '13.5%';
+                    document.getElementById('log2-tgt').textContent = 'Target: <13%';
+                    document.getElementById('lpi-val').textContent = '38';
+                    document.getElementById('lpi-tgt').textContent = 'Target: Top 30';
+                    document.getElementById('emission-val').textContent = '-5%';
+                    document.getElementById('emission-tgt').textContent = 'Target: -10%';
+                } else {
+                    document.getElementById('log2-val').textContent = '<10%';
+                    document.getElementById('log2-tgt').textContent = 'Target: <10% of GDP';
+                    document.getElementById('lpi-val').textContent = '25';
+                    document.getElementById('lpi-tgt').textContent = 'Target: Top 25';
+                    document.getElementById('emission-val').textContent = '-15%';
+                    document.getElementById('emission-tgt').textContent = 'Target: -15%';
+                }
+            }
+            
+            // Update Labor tab
+            if (document.getElementById('lmis2-val')) {
+                if (currentTimeframe === 'short') {
+                    document.getElementById('lmis2-val').textContent = '50M';
+                    document.getElementById('lmis2-tgt').textContent = 'Target: 50M+';
+                    document.getElementById('job-val').textContent = '87,234';
+                    document.getElementById('job-tgt').textContent = 'Target: 1 Lakh+';
+                    document.getElementById('lfpr2-val').textContent = '32.5%';
+                    document.getElementById('lfpr2-tgt').textContent = 'Target: 34.5%';
+                } else {
+                    document.getElementById('lmis2-val').textContent = '200M+';
+                    document.getElementById('lmis2-tgt').textContent = 'Target: 200M+';
+                    document.getElementById('job-val').textContent = '5 Lakh+';
+                    document.getElementById('job-tgt').textContent = 'Target: 5 Lakh+';
+                    document.getElementById('lfpr2-val').textContent = '42.5%';
+                    document.getElementById('lfpr2-tgt').textContent = 'Target: 42.5% (+10%)';
+                }
+            }
+        }
+
+        function toggleStateFilter() {
+            const dropdown = document.getElementById('state-dropdown');
+            dropdown.classList.toggle('show');
+            
+            // Close dropdown when clicking outside
+            document.addEventListener('click', function(event) {
+                if (!event.target.closest('.state-selector')) {
+                    dropdown.classList.remove('show');
+                }
+            }, { once: true });
+        }
+
+        function selectStateFromDropdown(stateName) {
+            currentState = stateName;
+            document.getElementById('selected-state').textContent = stateName;
+            
+            // Update selected state in dropdown
+            document.querySelectorAll('.state-option').forEach(option => {
+                option.classList.remove('selected');
+                if (option.textContent === stateName) {
+                    option.classList.add('selected');
+                }
+            });
+            
+            // Close dropdown
+            document.getElementById('state-dropdown').classList.remove('show');
+            
+            updateStateData();
+        }
+
+        function selectState(stateName) {
+            currentState = stateName;
+            document.getElementById('selected-state').textContent = stateName;
+            
+            // Update selected state in dropdown
+            document.querySelectorAll('.state-option').forEach(option => {
+                option.classList.remove('selected');
+                if (option.textContent === stateName) {
+                    option.classList.add('selected');
+                }
+            });
+            
+            // Remove active class from all states
+            document.querySelectorAll('.state-path').forEach(path => {
+                path.classList.remove('active');
+            });
+            
+            // Add active class to selected state
+            event.target.classList.add('active');
+            
+            updateStateData();
+        }
+
+        function updateStateData() {
+            // Update metrics based on selected state
+            // This is demo data - would be fetched from API in production
+            console.log('Showing data for: ' + currentState);
+            
+            // Example: Update some metrics based on state
+            if (currentState !== 'All India') {
+                // Show state-specific message
+                const stateData = {
+                    'Maharashtra': { msmes: '8.5 Lakh', ai: '3,200' },
+                    'Gujarat': { msmes: '6.2 Lakh', ai: '2,800' },
+                    'Tamil Nadu': { msmes: '5.8 Lakh', ai: '2,400' },
+                    'Karnataka': { msmes: '4.5 Lakh', ai: '2,100' },
+                    'Uttar Pradesh': { msmes: '3.8 Lakh', ai: '1,500' },
+                    'West Bengal': { msmes: '3.2 Lakh', ai: '1,200' },
+                    'Rajasthan': { msmes: '2.8 Lakh', ai: '1,000' },
+                    'Madhya Pradesh': { msmes: '2.5 Lakh', ai: '900' },
+                    'Bihar': { msmes: '2.2 Lakh', ai: '800' },
+                    'Andhra Pradesh': { msmes: '2.0 Lakh', ai: '750' },
+                    'Telangana': { msmes: '1.8 Lakh', ai: '700' },
+                    'Kerala': { msmes: '1.5 Lakh', ai: '600' },
+                    'Punjab': { msmes: '1.3 Lakh', ai: '500' },
+                    'Haryana': { msmes: '1.2 Lakh', ai: '450' },
+                    'Odisha': { msmes: '1.0 Lakh', ai: '400' }
+                };
+                
+                const data = stateData[currentState] || { msmes: '0.5 Lakh', ai: '200' };
+                
+                // Update the overview metrics with state data (optional)
+                // You can uncomment below lines to update metrics
+                // document.getElementById('msme-val').textContent = data.msmes;
+                // document.getElementById('ai-val').textContent = data.ai;
+            }
+        }
+    </script>
+</body>
+</html>
